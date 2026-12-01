@@ -1,8 +1,8 @@
 # yty-notes
 
-个人笔记与项目记录。围绕 **数据库运维（MySQL / Oracle / MongoDB / Redis / Greenplum）**、**监控告警（Grafana / Prometheus）**、**消息中间件（Kafka）**、**系统与平台治理**、**AI Agent（MCP 服务）** 几条线，沉淀可复用的方法、命令与踩坑复盘。
+个人笔记与项目记录。围绕 **数据库运维（MySQL / Oracle / MongoDB / Redis / Greenplum）**、**监控告警（Grafana / Prometheus）**、**消息中间件（Kafka）**、**系统与平台治理**、**金融投资**、**AI Agent（MCP 服务）** 几条线，沉淀可复用的方法、命令与踩坑复盘。
 
-主体是可直接对照执行的文档；`Agent项目/` 下另有六个 MCP 的脱敏源码存档，可本地跑离线自检，但开箱不能直接连库（配置需自行补全）。
+主体是可直接对照执行的文档；`mcp&skill/mcp/` 下另有六个 MCP 的脱敏源码存档，可本地跑离线自检，但开箱不能直接连库（配置需自行补全）。`mcp&skill/skill/` 下是可复用的 Skill 包。
 
 ## 目录结构
 
@@ -11,18 +11,22 @@ yty-notes/
 ├── 学习文档/   概念梳理与工具速查
 ├── 安装教程/   环境搭建的完整步骤
 ├── 项目经历/   生产环境项目复盘（背景 → 需求 → 方案 → 成果）
-├── Agent项目/  MCP 服务的功能说明 + 脱敏源码存档
-│   ├── README.md              工具集总览与共同设计取舍
-│   ├── dba-read-mcp/          只读查询（9 个工具）
-│   ├── sql-review-ddl-mcp/    DDL 审查（8 个工具）
-│   ├── sql-review-dml-mcp/    DML 审查（4 个工具）
-│   ├── sql-executor-mcp/      DDL/DML 执行（5 个工具）
-│   ├── mongodb-read-mcp/      MongoDB 只读查询与巡检（13 个工具）
-│   └── redis-read-mcp/        Redis 只读排查（11 个工具）
-└── 参考规范/   MCP 编写规范与可复用脚本模板
+├── mcp&skill/  MCP 服务功能说明 + 脱敏源码存档 + 可复用 Skill 包
+│   ├── mcp/
+│   │   ├── README.md              工具集总览与共同设计取舍
+│   │   ├── dba-read-mcp/          只读查询（9 个工具）
+│   │   ├── sql-review-ddl-mcp/    DDL 审查（8 个工具）
+│   │   ├── sql-review-dml-mcp/    DML 审查（4 个工具）
+│   │   ├── sql-executor-mcp/      DDL/DML 执行（5 个工具）
+│   │   ├── mongodb-read-mcp/      MongoDB 只读查询与巡检（13 个工具）
+│   │   └── redis-read-mcp/        Redis 只读排查（11 个工具）
+│   └── skill/
+│       └── bilibili将视频转为md文档的skill/   B 站视频转 Markdown 学习笔记的 Skill
+├── 金融投资/   行为金融、指数回测、资产配置
+└── 参考规范/   MCP 编写规范、可复用脚本模板、运维操作流程
 ```
 
-`Agent项目/` 每个子目录的形态一致：一份 `<名称> 功能说明.md` 讲设计，一个代码包（如 `dba-read-mcp/dba-read-mcp/`、`mongodb-read-mcp/mongodb-ro-mcp/`）放 `src/`、`config/`、`scripts/`。SQL 审查类包另有 `standards/` 规则文档，MongoDB / Redis 包另有 `deploy/` 部署脚本与 systemd 模板。
+`mcp&skill/mcp/` 每个 MCP 子目录的形态一致：一份 `<名称> 功能说明.md` 讲设计，一个代码包（如 `dba-read-mcp/dba-read-mcp/`、`mongodb-read-mcp/mongodb-ro-mcp/`）放 `src/`、`config/`、`scripts/`。SQL 审查类包另有 `standards/` 规则文档，MongoDB / Redis 包另有 `deploy/` 部署脚本与 systemd 模板。`mcp&skill/skill/` 下放独立 Skill 包。
 
 ## 内容索引
 
@@ -63,17 +67,18 @@ yty-notes/
 | [CPU飙升排查SOP](项目经历/CPU飙升排查SOP.md) | 告警指向 MySQL 但根因是 cron 采集脚本：从现象到因果链的定位路径，可直接照做 |
 | [夜间告警汇总邮件自动化](项目经历/夜间告警汇总邮件自动化.md) | 旁路只读取数 + 定时汇总发信：夜间告警从"命中即发"改为"工作日一封" |
 
-### Agent项目
+### mcp&skill
 
 | 文档 | 讲什么 |
 | --- | --- |
-| [MCP 工具集总览](Agent项目/README.md) | 六个数据库 MCP 的职责分工（MySQL 线：只读查询 → 规范审查 → 写操作执行；MongoDB / Redis 线：只读摸底）与共同设计取舍 |
-| [线下只读MySQL MCP](Agent项目/dba-read-mcp/线下只读MySQL%20MCP.md) | 只读 MySQL 能力接入 AgentSpec 体系：身份平台发证 → 受管网关验票转发 → MCP 执行 |
-| [SQL Executor MCP 功能说明](Agent项目/sql-executor-mcp/SQL%20Executor%20MCP%20功能说明.md) | 执行类 MCP：服务边界、5 个工具、判定模型、执行机制与安全设计 |
-| [SQL Review DDL MCP 功能说明](Agent项目/sql-review-ddl-mcp/SQL%20Review%20DDL%20MCP%20功能说明.md) | DDL 审核 MCP：8 个工具、四态判定、设计要点与已知边界 |
-| [SQL Review DML MCP 功能说明](Agent项目/sql-review-dml-mcp/SQL%20Review%20DML%20MCP%20功能说明.md) | DML 审核 MCP：4 个工具、三态判定、典型调用流程 |
-| [MongoDB Read MCP 功能说明](Agent项目/mongodb-read-mcp/MongoDB%20Read%20MCP%20功能说明.md) | MongoDB 只读 MCP：13 个工具、算子递归黑名单、副本集与慢操作巡检 |
-| [Redis Read MCP 功能说明](Agent项目/redis-read-mcp/Redis%20Read%20MCP%20功能说明.md) | Redis 只读 MCP：11 个工具、只读边界为何只能落在代码里、Predixy 白名单与兼容坑 |
+| [MCP 工具集总览](mcp&skill/mcp/README.md) | 六个数据库 MCP 的职责分工（MySQL 线：只读查询 → 规范审查 → 写操作执行；MongoDB / Redis 线：只读摸底）与共同设计取舍 |
+| [线下只读MySQL MCP](mcp&skill/mcp/dba-read-mcp/线下只读MySQL%20MCP.md) | 只读 MySQL 能力接入 AgentSpec 体系：身份平台发证 → 受管网关验票转发 → MCP 执行 |
+| [SQL Executor MCP 功能说明](mcp&skill/mcp/sql-executor-mcp/SQL%20Executor%20MCP%20功能说明.md) | 执行类 MCP：服务边界、5 个工具、判定模型、执行机制与安全设计 |
+| [SQL Review DDL MCP 功能说明](mcp&skill/mcp/sql-review-ddl-mcp/SQL%20Review%20DDL%20MCP%20功能说明.md) | DDL 审核 MCP：8 个工具、四态判定、设计要点与已知边界 |
+| [SQL Review DML MCP 功能说明](mcp&skill/mcp/sql-review-dml-mcp/SQL%20Review%20DML%20MCP%20功能说明.md) | DML 审核 MCP：4 个工具、三态判定、典型调用流程 |
+| [MongoDB Read MCP 功能说明](mcp&skill/mcp/mongodb-read-mcp/MongoDB%20Read%20MCP%20功能说明.md) | MongoDB 只读 MCP：13 个工具、算子递归黑名单、副本集与慢操作巡检 |
+| [Redis Read MCP 功能说明](mcp&skill/mcp/redis-read-mcp/Redis%20Read%20MCP%20功能说明.md) | Redis 只读 MCP：11 个工具、只读边界为何只能落在代码里、Predixy 白名单与兼容坑 |
+| [bilibili-video-to-md](mcp&skill/skill/bilibili将视频转为md文档的skill/bilibili-video-to-md/README.md) | B 站视频转 Markdown 学习笔记的 Skill：如何用、API 速查与踩坑 |
 
 ### 参考规范
 
@@ -81,13 +86,23 @@ yty-notes/
 | --- | --- |
 | [MCP编写规范](参考规范/MCP编写规范.md) | 从 3 个真实 MCP 归纳：标准目录结构、7 条设计经验、写新 MCP 前的 5 个问题清单、命名与版本约定、常见坑 |
 | [大表归档脚本编写模板](参考规范/大表归档脚本编写模板.md) | PUB 集群三步脚本速查：全量归档、表重建、每日增量各自的脚本与定时拉起方式，附闭环验收 |
+| [虚拟机磁盘扩容操作流程](参考规范/虚拟机磁盘扩容操作流程.md) | 归档数据库磁盘扩容（DBA 侧）：场景、前置检查、扩容步骤、验证与回滚 |
+
+### 金融投资
+
+| 文档 | 讲什么 |
+| --- | --- |
+| [为什么总抄底在半山腰-学习笔记](金融投资/为什么总抄底在半山腰-学习笔记.md) | 价格行为「投降反转」：识别真底部的形态、假底的常见伪装、投降反转的可交易特征 |
+| [定投真的能穿越牛熊吗-学习笔记](金融投资/定投真的能穿越牛熊吗-学习笔记.md) | 7 个指数 40 年数据回测：定投在不同周期、不同市场形态下的胜率与收益 |
+| [红利指数-学习笔记](金融投资/红利指数-学习笔记.md) | 红利指数为何长期跑赢主动基金、投资者却很少直接买；背后的行为金融学原因 |
+| [资产再平衡怎么调仓-学习笔记](金融投资/资产再平衡怎么调仓-学习笔记.md) | 再平衡的三种策略（恒定权重 / 固定区间 / 时间窗口）、调仓频率、再平衡与再平衡 vs 不调仓的长期收益对比 |
 
 ## 阅读约定
 
 - **全部文档已脱敏**：主机名、IP、域名、账号、工单号、看板 UID 等均为 `10.x.x.x`、`grafana.example.com` 这类占位符；方法论和技术结论不受影响。
 - **项目类文档结构统一**：背景与需求 → 方案设计 → 实施与验证 → 成果与经验，附关键命令和排障清单。
 - 文中代码块可直接对照自己的环境执行，**执行前先看该节的前置检查**。
-- **Agent项目 的源码**是脱敏存档：目录结构和规则逻辑完整，但 `config/` 里的地址与凭据是占位值，需替换后才能真正连库。
+- **mcp&skill/mcp 的源码**是脱敏存档：目录结构和规则逻辑完整，但 `config/` 里的地址与凭据是占位值，需替换后才能真正连库。
 
 ## 维护
 
